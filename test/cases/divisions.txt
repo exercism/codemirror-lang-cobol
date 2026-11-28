@@ -1,0 +1,77 @@
+# Two-fer
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. two-fer.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-NAME PIC X(16).
+       01 WS-RESULT PIC X(64).
+
+       PROCEDURE DIVISION.
+       TWO-FER.
+
+       IF WS-NAME EQUAL SPACE THEN
+           MOVE "One for you, one for me." TO WS-RESULT
+       ELSE
+           MOVE FUNCTION CONCATENATE("One for ",
+           FUNCTION TRIM(WS-NAME TRAILING),", one for me.")
+           TO WS-RESULT
+       END-IF.
+
+==>
+
+Program(IdentificationDivision(Identification,Division,".",ProgramIdParagraph(ProgramId,".",ProgramName(Identifier),".")),DataDivision(Data,Division,".",DataSection(SectionHeader(SectionKeyword,Section,"."),DataEntry(LevelNumber(Number),DataName(Identifier),PictureClause(Pic,PictureString),"."),DataEntry(LevelNumber(Number),DataName(Identifier),PictureClause(Pic,PictureString),"."))),ProcedureDivision(Procedure,Division,".",Paragraph(ParagraphName(Identifier),".",Sentence(IfStatement(If,Identifier,Keyword,Figurative,Then,Statement(Verb,String,Keyword,Identifier),Else,Statement(Verb,FunctionCall(Function,FunctionName(Identifier),ParenGroup("(",String,FunctionCall(Function,FunctionName(Identifier),ParenGroup("(",Identifier,Keyword,")")),String,")")),Keyword,Identifier),EndIf),"."))))
+
+# Program without an IDENTIFICATION DIVISION header
+
+       PROGRAM-ID. BOB.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-X PIC 9.
+
+==>
+
+Program(ProgramIdParagraph(ProgramId,".",ProgramName(Identifier),"."),DataDivision(Data,Division,".",DataSection(SectionHeader(SectionKeyword,Section,"."),DataEntry(LevelNumber(Number),DataName(Identifier),PictureClause(Pic,PictureString),"."))))
+
+# Periods with no space after them
+
+       PROGRAM-ID. hamming.DATA DIVISION.WORKING-STORAGE SECTION.
+       01 WS-DNA PIC X(32).
+
+==>
+
+Program(ProgramIdParagraph(ProgramId,".",ProgramName(Identifier),"."),DataDivision(Data,Division,".",DataSection(SectionHeader(SectionKeyword,Section,"."),DataEntry(LevelNumber(Number),DataName(Identifier),PictureClause(Pic,PictureString),"."))))
+
+# Environment division and files
+
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY. FUNCTION ALL INTRINSIC.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "in.txt"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD IN-FILE.
+       01 IN-RECORD PIC X(80).
+
+==>
+
+Program(EnvironmentDivision(Environment,Division,".",EnvSection(SectionHeader(SectionKeyword,Section,"."),EnvParagraph(EnvParagraphKeyword,".",Function,Keyword,Keyword,".")),EnvSection(SectionHeader(SectionKeyword,Section,"."),EnvParagraph(EnvParagraphKeyword,".",FileControlEntry(Select,FileName(Identifier)),Keyword,Keyword,String,Keyword,Keyword,Identifier,Keyword,"."))),DataDivision(Data,Division,".",DataSection(SectionHeader(SectionKeyword,Section,"."),FileDescription(FileDescriptor,Identifier,"."),DataEntry(LevelNumber(Number),DataName(Identifier),PictureClause(Pic,PictureString),"."))))
+
+# Sections, paragraphs and END PROGRAM
+
+       PROCEDURE DIVISION USING LS-INPUT.
+       MAIN-LOGIC SECTION.
+       READ-IT.
+           OPEN INPUT IN-FILE
+           READ IN-FILE AT END MOVE 1 TO WS-EOF END-READ
+           CLOSE IN-FILE.
+       OTHER-PART SECTION.
+           EXIT SECTION.
+       END PROGRAM hello.
+
+==>
+
+Program(ProcedureDivision(Procedure,Division,Keyword,Identifier,".",ProcedureSection(SectionHeader(SectionName,Section,"."),Paragraph(ParagraphName(Identifier),".",Sentence(Statement(Verb,Keyword,Identifier),Statement(Verb,Identifier,Keyword,Keyword),Statement(Verb,Number,Keyword,Identifier),ScopeTerminator,Statement(Verb,Identifier),"."))),ProcedureSection(SectionHeader(SectionName,Section,"."),Sentence(Statement(Verb),"."))),EndProgramHeader(EndProgram,Identifier,"."))

@@ -1,0 +1,47 @@
+# Sequence numbers and comment lines
+
+000100 IDENTIFICATION DIVISION.
+000200 PROGRAM-ID. hello.
+      * A comment in column 7.
+      / A page break comment.
+       PROCEDURE DIVISION.
+           DISPLAY "Hello" *> a floating comment
+           STOP RUN.
+
+==>
+
+Program(SequenceArea,IdentificationDivision(Identification,Division,".",SequenceArea,ProgramIdParagraph(ProgramId,".",ProgramName(Identifier),"."),FixedComment,FixedComment),ProcedureDivision(Procedure,Division,".",Sentence(Statement(Verb,String),LineComment,Statement(Verb,Keyword),".")))
+
+# Comment entries
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. hello.
+       AUTHOR. Someone Else.
+       DATE-WRITTEN. 2024-01-01.
+
+==>
+
+Program(IdentificationDivision(Identification,Division,".",ProgramIdParagraph(ProgramId,".",ProgramName(Identifier),"."),CommentParagraph(CommentParagraphKeyword,".",CommentEntry),CommentParagraph(CommentParagraphKeyword,".",CommentEntry)))
+
+# Continued literal
+
+       PROCEDURE DIVISION.
+           DISPLAY "Hello, this literal is continued
+      -        " on the next line".
+
+==>
+
+Program(ProcedureDivision(Procedure,Division,".",Sentence(Statement(Verb,String),".")))
+
+# Lowercase keywords and a missing final period
+
+       procedure division.
+       main.
+           move function upper-case(ws-name) to ws-result
+           perform varying i from i by -1 until i < 1
+              display i
+           end-perform
+
+==>
+
+Program(ProcedureDivision(Procedure,Division,".",Paragraph(ParagraphName(Identifier),".",Sentence(Statement(Verb,FunctionCall(Function,FunctionName(Identifier),ParenGroup("(",Identifier,")")),Keyword,Identifier),PerformStatement(Perform,Varying,Identifier,Keyword,Identifier,By,ArithOp,Number,Until,Identifier,CompareOp,Number,Statement(Verb,Identifier),EndPerform)))))

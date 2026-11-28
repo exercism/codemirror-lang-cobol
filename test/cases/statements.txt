@@ -1,0 +1,89 @@
+# Nested IF without END-IF
+
+       PROCEDURE DIVISION.
+           IF A = 1
+               IF B > 2
+                   MOVE 1 TO C
+               ELSE
+                   MOVE 2 TO C
+           ELSE
+               DISPLAY "no"
+           END-IF.
+
+==>
+
+Program(ProcedureDivision(Procedure,Division,".",Sentence(IfStatement(If,Identifier,CompareOp,Number,IfStatement(If,Identifier,CompareOp,Number,Statement(Verb,Number,Keyword,Identifier),Else,Statement(Verb,Number,Keyword,Identifier)),Else,Statement(Verb,String),EndIf),".")))
+
+# Out-of-line PERFORM
+
+       PROCEDURE DIVISION.
+           PERFORM INIT-TABLE
+           PERFORM STEP-A THRU STEP-B
+           PERFORM CHECK-IT UNTIL WS-DONE = 1
+           PERFORM CHECK-IT 3 TIMES.
+
+==>
+
+Program(ProcedureDivision(Procedure,Division,".",Sentence(PerformStatement(Perform,ProcedureName(Identifier)),PerformStatement(Perform,ProcedureName(Identifier),Thru,ProcedureName(Identifier)),PerformStatement(Perform,ProcedureName(Identifier),Until,Identifier,CompareOp,Number),PerformStatement(Perform,ProcedureName(Identifier),Number,Times),".")))
+
+# Inline PERFORM
+
+       PROCEDURE DIVISION.
+           PERFORM WS-N TIMES
+               ADD 1 TO WS-COUNT
+           END-PERFORM
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 10
+               IF WS-X(I) = SPACE
+                   EXIT PERFORM
+               END-IF
+           END-PERFORM
+           PERFORM WITH TEST AFTER UNTIL I = 0
+               SUBTRACT 1 FROM I
+           END-PERFORM.
+
+==>
+
+Program(ProcedureDivision(Procedure,Division,".",Sentence(PerformStatement(Perform,Identifier,Times,Statement(Verb,Number,Keyword,Identifier),EndPerform),PerformStatement(Perform,Varying,Identifier,Keyword,Number,By,Number,Until,Identifier,CompareOp,Number,IfStatement(If,Identifier,ParenGroup("(",Identifier,")"),CompareOp,Figurative,Statement(Verb),EndIf),EndPerform),PerformStatement(Perform,With,Keyword,Keyword,Until,Identifier,CompareOp,Number,Statement(Verb,Number,Keyword,Identifier),EndPerform),".")))
+
+# EVALUATE
+
+       PROCEDURE DIVISION.
+           EVALUATE TRUE
+               WHEN WS-X < 0
+               WHEN WS-X > 100
+                   MOVE "out" TO WS-RESULT
+               WHEN OTHER
+                   STRING "a" DELIMITED BY SIZE INTO WS-RESULT
+                   END-STRING
+           END-EVALUATE.
+
+==>
+
+Program(ProcedureDivision(Procedure,Division,".",Sentence(EvaluateStatement(Evaluate,Figurative,WhenClause(When,Identifier,CompareOp,Number),WhenClause(When,Identifier,CompareOp,Number,Statement(Verb,String,Keyword,Identifier)),WhenClause(When,Keyword,Statement(Verb,String,Keyword,By,Keyword,Keyword,Identifier),ScopeTerminator),EndEvaluate),".")))
+
+# SEARCH
+
+       PROCEDURE DIVISION.
+           SEARCH WS-ENTRY
+               AT END MOVE 0 TO WS-FOUND
+               WHEN WS-KEY(IDX) = "x"
+                   MOVE 1 TO WS-FOUND
+           END-SEARCH.
+
+==>
+
+Program(ProcedureDivision(Procedure,Division,".",Sentence(SearchStatement(Search,Identifier,Keyword,Keyword,Statement(Verb,Number,Keyword,Identifier),WhenClause(When,Identifier,ParenGroup("(",Identifier,")"),CompareOp,String,Statement(Verb,Number,Keyword,Identifier)),EndSearch),".")))
+
+# Expressions, functions and reference modification
+
+       PROCEDURE DIVISION.
+           COMPUTE WS-R = (WS-A ** 2 + FUNCTION MOD(WS-B, 7)) / 2
+           MOVE WS-STR(WS-I:1) TO WS-CHAR
+           IF WS-C IS NUMERIC AND NOT WS-D = ZERO
+               NEXT SENTENCE
+           END-IF
+           GOBACK.
+
+==>
+
+Program(ProcedureDivision(Procedure,Division,".",Sentence(Statement(Verb,Identifier,CompareOp,ParenGroup("(",Identifier,ArithOp,Number,ArithOp,FunctionCall(Function,FunctionName(Identifier),ParenGroup("(",Identifier,Number,")")),")"),ArithOp,Number),Statement(Verb,Identifier,ParenGroup("(",Identifier,":",Number,")"),Keyword,Identifier),IfStatement(If,Identifier,Keyword,Keyword,Keyword,Keyword,Identifier,CompareOp,Figurative,Statement(Verb),EndIf),Statement(Verb),".")))

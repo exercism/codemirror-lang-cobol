@@ -44,6 +44,7 @@ export declare const Search: number;
 export declare const EndSearch: number;
 export declare const Function: number;
 export declare const EndProgram: number;
+export declare const endOfFile: number;
 export declare const LineComment: number;
 export declare const Directive: number;
 export declare const Program: number;

@@ -1,0 +1,46 @@
+# Group items, tables and indexes
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-TABLE.
+          05 WS-ENTRY OCCURS 10 TIMES INDEXED BY IDX PIC X(3).
+
+==>
+
+Program(DataDivision(Data,Division,".",DataSection(SectionHeader(SectionKeyword,Section,"."),DataEntry(LevelNumber(Number),DataName(Identifier),"."),DataEntry(LevelNumber(Number),DataName(Identifier),Keyword,Number,Times,IndexedBy(Indexed,By,IndexName(Identifier)),PictureClause(Pic,PictureString),"."))))
+
+# Pictures, usage and values
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-AMOUNT PIC S9(5)V99 COMP-3 VALUE ZERO.
+       01 FILLER PICTURE IS Z,ZZ9.99.
+       01 WS-HEX PIC X VALUE X"0A".
+       01 WS-NEG PIC S99 VALUE -1.
+
+==>
+
+Program(DataDivision(Data,Division,".",DataSection(SectionHeader(SectionKeyword,Section,"."),DataEntry(LevelNumber(Number),DataName(Identifier),PictureClause(Pic,PictureString),Keyword,Keyword,Figurative,"."),DataEntry(LevelNumber(Number),Filler,PictureClause(Pic,Keyword,PictureString),"."),DataEntry(LevelNumber(Number),DataName(Identifier),PictureClause(Pic,PictureString),Keyword,String,"."),DataEntry(LevelNumber(Number),DataName(Identifier),PictureClause(Pic,PictureString),Keyword,ArithOp,Number,"."))))
+
+# Condition names
+
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-FLAG PIC X VALUE "N".
+          88 IS-DONE VALUE "Y".
+          88 IS-DIGIT VALUES "0" THRU "9".
+
+==>
+
+Program(DataDivision(Data,Division,".",DataSection(SectionHeader(SectionKeyword,Section,"."),DataEntry(LevelNumber(Number),DataName(Identifier),PictureClause(Pic,PictureString),Keyword,String,"."),DataEntry(LevelNumber(Number),DataName(Identifier),Keyword,String,"."),DataEntry(LevelNumber(Number),DataName(Identifier),Keyword,String,Thru,String,"."))))
+
+# Missing period after the last entry
+
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 LS-COUNT PIC 99
+       PROCEDURE DIVISION.
+
+==>
+
+Program(DataDivision(Data,Division,".",DataSection(SectionHeader(SectionKeyword,Section,"."),DataEntry(LevelNumber(Number),DataName(Identifier),PictureClause(Pic,PictureString)))),ProcedureDivision(Procedure,Division,"."))

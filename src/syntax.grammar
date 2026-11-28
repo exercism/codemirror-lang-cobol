@@ -47,7 +47,7 @@ EnvSection {
 }
 
 EnvParagraph {
-  EnvParagraphKeyword "." (operand | FileControlEntry | ".")*
+  EnvParagraphKeyword "." (Identifier | simpleAtom | Times | Function | FileControlEntry | ".")*
 }
 
 FileControlEntry {
@@ -98,7 +98,7 @@ dataWord {
 }
 
 PictureClause {
-  Pic PictureString
+  Pic Keyword? PictureString
 }
 
 IndexedBy {
@@ -186,10 +186,11 @@ operand { operandNoTimes | Times }
 
 operandNoTimes { Identifier | atom }
 
-atom {
+atom { simpleAtom | FunctionCall }
+
+simpleAtom {
   Number | String | Keyword | Figurative |
-  ArithOp | CompareOp | ":" |
-  ParenGroup | FunctionCall |
+  ArithOp | CompareOp | ":" | ParenGroup |
   By | Until | Varying | With | Thru
 }
 
@@ -211,14 +212,13 @@ FunctionName { Identifier | Keyword }
   Select, FileDescriptor, Filler, Pic, Indexed, By,
   If, Then, Else, EndIf, Evaluate, When, EndEvaluate,
   Perform, EndPerform, Until, Varying, With, Times, Thru,
-  Search, EndSearch, Function, EndProgram
+  Search, EndSearch, Function, EndProgram, endOfFile
 }
 
 @tokens {
   space { $[ \t\r]+ }
   newline { "\n" }
   separator { "," | ";" }
-  endOfFile { @eof }
 
   LineComment { "*>" ![\n]* }
   Directive { ">>" ![\n]* }

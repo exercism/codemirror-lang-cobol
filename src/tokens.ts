@@ -8,7 +8,7 @@ import {
   Select, FileDescriptor, Filler, Pic, Indexed, By,
   If, Then, Else, EndIf, Evaluate, When, EndEvaluate,
   Perform, EndPerform, Until, Varying, With, Times, Thru,
-  Search, EndSearch, Function, EndProgram,
+  Search, EndSearch, Function, EndProgram, endOfFile,
 } from "./syntax.grammar.terms";
 
 const newline = 10, carriageReturn = 13, space = 32, tab = 9;
@@ -216,7 +216,13 @@ function commentEntryEnd(input: InputStream) {
 export const words = new ExternalTokenizer(
   (input: InputStream, stack: Stack) => {
     let ch = input.next;
-    if (ch < 0 || isEOL(ch) || isSpace(ch)) return;
+    // GnuCOBOL accepts a missing period at the end of the file, so the
+    // grammar can end a sentence with this empty token.
+    if (ch < 0) {
+      if (stack.canShift(endOfFile)) input.acceptToken(endOfFile);
+      return;
+    }
+    if (isEOL(ch) || isSpace(ch)) return;
 
     if (stack.canShift(CommentEntry)) {
       let end = commentEntryEnd(input);
