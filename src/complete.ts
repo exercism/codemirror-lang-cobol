@@ -1,6 +1,6 @@
 import {
   Completion, CompletionContext, CompletionResult, CompletionSource,
-  completeFromList, ifNotIn, snippetCompletion,
+  completeFromList, snippetCompletion,
 } from "@codemirror/autocomplete";
 import { syntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
@@ -142,9 +142,30 @@ const lowerSource = completeFromList(lowerCompletions);
 
 /// Completes verbs, keywords, figurative constants, intrinsic functions
 /// and snippets, everywhere except in strings, pictures and comments.
-export const keywordCompletionSource: CompletionSource = ifNotIn(dontComplete, (context) =>
-  caseOf(context) == "lower" ? lowerSource(context) : upperSource(context)
-);
+export const keywordCompletionSource: CompletionSource = (context) => {
+  if (inTextOrComment(context)) return null;
+  return caseOf(context) == "lower" ? lowerSource(context) : upperSource(context);
+};
+
+// Lezer sometimes stores a comment that sits on its own line inside the
+// node before it, such as the name in `PERFORM A-PARA`, where the tree's
+// position lookup can't find it. So comments are also found from the
+// text of the line.
+function inTextOrComment(context: CompletionContext) {
+  let inner = syntaxTree(context.state).resolveInner(context.pos, -1);
+  if (dontComplete.indexOf(inner.name) > -1) return true;
+  let line = context.state.doc.lineAt(context.pos);
+  let before = line.text.slice(0, context.pos - line.from);
+  if (before.length >= 7 && (before[6] == "*" || before[6] == "/")) return true;
+  let quote = "";
+  for (let i = 0; i < before.length; i++) {
+    let ch = before[i];
+    if (quote) { if (ch == quote) quote = ""; }
+    else if (ch == '"' || ch == "'") quote = ch;
+    else if (ch == "*" && before[i + 1] == ">") return true;
+  }
+  return false;
+}
 
 interface Declared {
   name: string;
@@ -217,17 +238,15 @@ function collect(state: EditorState, node: SyntaxNode, out: Declared[]) {
   } while (cursor.next() && cursor.from < node.to);
 }
 
-const word = /^[A-Za-z0-9][\w-]*$/;
-
 /// Completes the names declared in the current program: data items,
 /// condition names, indexes, files, paragraphs and sections.
 export const localCompletionSource: CompletionSource = (context): CompletionResult | null => {
   let tree = syntaxTree(context.state);
-  let inner = tree.resolveInner(context.pos, -1);
-  if (dontComplete.indexOf(inner.name) > -1) return null;
-  let text = context.state.sliceDoc(inner.from, inner.to);
-  let isWord = inner.to - inner.from < 40 && inner.to == context.pos && word.test(text);
-  if (!isWord && !context.explicit) return null;
+  if (inTextOrComment(context)) return null;
+  // Match the text, because the tree reads a word that is still being
+  // typed, such as `WS-`, as a name followed by a minus sign.
+  let typed = context.matchBefore(/[A-Za-z0-9][\w-]*$/);
+  if (!typed && !context.explicit) return null;
   let unit = programUnits(context.state, tree).find((u) => context.pos >= u.from && context.pos <= u.to)
     ?? programUnits(context.state, tree).slice(-1)[0];
   if (!unit) return null;
@@ -241,5 +260,5 @@ export const localCompletionSource: CompletionSource = (context): CompletionResu
     seen.add(key);
     options.push(d.completion);
   }
-  return { options, from: isWord ? inner.from : context.pos, validFor: /^[\w-]*$/ };
+  return { options, from: typed ? typed.from : context.pos, validFor: /^[\w-]*$/ };
 };

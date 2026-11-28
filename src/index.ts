@@ -1,7 +1,7 @@
 import { parser } from "./syntax.grammar";
 import {
   LRLanguage, LanguageSupport, TreeIndentContext,
-  continuedIndent, flatIndent, foldNodeProp, indentNodeProp,
+  continuedIndent, flatIndent, foldNodeProp, foldService, indentNodeProp, syntaxTree,
 } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { SyntaxNode } from "@lezer/common";
@@ -31,6 +31,17 @@ function foldBlock(node: SyntaxNode, state: EditorState) {
   return to > from ? { from, to } : null;
 }
 
+// After a finished paragraph, section or division, a new line belongs to
+// the last one of them, so its statements and entries line up.
+function programIndent(cx: TreeIndentContext) {
+  let node = cx.node.childBefore(cx.pos);
+  if (!node) return 7;
+  for (let last = node.lastChild; last && /Division|Section|Paragraph/.test(last.name) && last.to <= cx.pos; last = last.lastChild)
+    node = last;
+  let indent = cx.lineIndent(node.from);
+  return /^(Paragraph|ProcedureSection)$/.test(node.name) ? indent + cx.unit : indent;
+}
+
 function levelOf(state: EditorState, entry: SyntaxNode) {
   let level = entry.getChild("LevelNumber");
   return level ? parseInt(state.sliceDoc(level.from, level.to), 10) : 0;
@@ -52,11 +63,25 @@ function foldDataGroup(node: SyntaxNode, state: EditorState) {
   return end.to > from ? { from, to: end.to } : null;
 }
 
+// Data entries are siblings in the tree, so a group item can't fold
+// through foldNodeProp, which only folds nodes that run past their line.
+const dataGroupFolding = foldService.of((state, lineFrom, lineTo) => {
+  let node: SyntaxNode | null = syntaxTree(state).resolveInner(lineFrom, 1);
+  while (node && node.name != "DataEntry") node = node.parent;
+  if (!node) {
+    let after = syntaxTree(state).resolveInner(lineTo, -1);
+    for (let n: SyntaxNode | null = after; n; n = n.parent) if (n.name == "DataEntry") { node = n; break; }
+  }
+  if (!node || node.from < lineFrom || node.from > lineTo) return null;
+  return foldDataGroup(node, state);
+});
+
 export const cobolLanguage = LRLanguage.define({
   name: "cobol",
   parser: parser.configure({
     props: [
       indentNodeProp.add({
+        Program: programIndent,
         "IdentificationDivision EnvironmentDivision DataDivision ProcedureDivision": flatIndent,
         "EnvSection DataSection": flatIndent,
         "Paragraph ProcedureSection EnvParagraph": (cx) => cx.baseIndent + cx.unit,
@@ -72,7 +97,6 @@ export const cobolLanguage = LRLanguage.define({
         "EnvSection DataSection ProcedureSection Paragraph": foldBlock,
         "IfStatement EvaluateStatement SearchStatement WhenClause": foldBlock,
         PerformStatement: (node, state) => (node.getChild("EndPerform") ? foldBlock(node, state) : null),
-        DataEntry: foldDataGroup,
       }),
       styleTags({
         "LineComment FixedComment": t.lineComment,
@@ -114,6 +138,7 @@ export const cobolLanguage = LRLanguage.define({
 /// snippets and the names declared in the program.
 export function cobol() {
   return new LanguageSupport(cobolLanguage, [
+    dataGroupFolding,
     cobolLanguage.data.of({ autocomplete: keywordCompletionSource }),
     cobolLanguage.data.of({ autocomplete: localCompletionSource }),
   ]);
