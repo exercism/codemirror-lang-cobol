@@ -7,15 +7,14 @@ export const cobolLanguage = LRLanguage.define({
   parser: parser.configure({
     props: [
       styleTags({
-        LineComment: t.lineComment,
-        IntegerLiteral: t.number,
-        FloatingLiteral: t.float,
-        BooleanLiteral: t.bool,
+        "LineComment FixedComment": t.lineComment,
+        CommentEntry: t.comment,
+        "SequenceArea Directive": t.meta,
       }),
     ],
   }),
   languageData: {
-    commentTokens: { line: "//" },
+    commentTokens: { line: "*>" },
   },
 });
 

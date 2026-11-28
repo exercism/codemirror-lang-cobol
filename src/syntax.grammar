@@ -1,30 +1,235 @@
-@top Program { expression* }
-
-@skip { LineComment | whitespace }
-
-expression {
-  literal
+@precedence {
+  inner @right,
+  funcArgs
 }
 
-literal {
-  BooleanLiteral |
-  IntegerLiteral |  
-  FloatingPointLiteral
+@top Program {
+  (
+    IdentificationDivision |
+    idParagraph |
+    EnvironmentDivision |
+    DataDivision |
+    ProcedureDivision |
+    EndProgramHeader
+  )*
+}
+
+@skip { space | newline | LineComment | FixedComment | SequenceArea | Directive | separator }
+
+// IDENTIFICATION DIVISION
+
+IdentificationDivision {
+  Identification Division "." (!inner idParagraph)*
+}
+
+idParagraph { ProgramIdParagraph | CommentParagraph }
+
+ProgramIdParagraph {
+  ProgramId "." (ProgramName | String) programOption* "."?
+}
+
+programOption { Keyword | Identifier | Figurative }
+
+ProgramName { Identifier | Keyword }
+
+CommentParagraph {
+  CommentParagraphKeyword "." CommentEntry*
+}
+
+// ENVIRONMENT DIVISION
+
+EnvironmentDivision {
+  Environment Division "." EnvSection*
+}
+
+EnvSection {
+  SectionHeader EnvParagraph*
+}
+
+EnvParagraph {
+  EnvParagraphKeyword "." (operand | FileControlEntry | ".")*
+}
+
+FileControlEntry {
+  Select FileName
+}
+
+FileName { Identifier }
+
+// DATA DIVISION
+
+DataDivision {
+  Data Division "." DataSection*
+}
+
+// GnuCOBOL accepts a missing period after the last entry of a section.
+DataSection {
+  SectionHeader dataItem* OpenDataEntry?
+}
+
+dataItem { DataEntry | FileDescription | CopyDirective }
+
+DataEntry {
+  LevelNumber dataBody "."
+}
+
+OpenDataEntry[@name=DataEntry] {
+  LevelNumber dataBody
+}
+
+dataBody { ((Filler | DataName) dataClause* | dataWord dataClause*)? }
+
+LevelNumber { Number }
+
+DataName { Identifier }
+
+FileDescription {
+  FileDescriptor Identifier dataClause* "."
+}
+
+CopyDirective {
+  Verb dataClause* "."
+}
+
+dataClause { dataWord | Identifier }
+
+dataWord {
+  PictureClause | IndexedBy | atom | Times | Verb | When
+}
+
+PictureClause {
+  Pic PictureString
+}
+
+IndexedBy {
+  Indexed By? IndexName
+}
+
+IndexName { Identifier }
+
+// PROCEDURE DIVISION
+
+ProcedureDivision {
+  Procedure Division operand* "." Sentence* Paragraph* ProcedureSection*
+}
+
+SectionHeader {
+  (SectionName | SectionKeyword) Section Number? "."
+}
+
+ProcedureSection {
+  SectionHeader Sentence* Paragraph*
+}
+
+Paragraph {
+  ParagraphName "." Sentence*
+}
+
+ParagraphName { Identifier }
+
+EndProgramHeader {
+  EndProgram (Identifier | String)? "."
+}
+
+// GnuCOBOL accepts a missing period at the end of the file.
+Sentence {
+  statement+ ("." | endOfFile) | "."
+}
+
+statement {
+  Statement |
+  IfStatement |
+  EvaluateStatement |
+  PerformStatement |
+  SearchStatement |
+  ScopeTerminator
+}
+
+Statement {
+  Verb operand*
+}
+
+IfStatement {
+  If operand* Then? statements (!inner Else statements)? (!inner EndIf)?
+}
+
+statements { (!inner statement)* }
+
+EvaluateStatement {
+  Evaluate operand* (!inner WhenClause)* (!inner EndEvaluate)?
+}
+
+WhenClause {
+  When operand* statements
+}
+
+SearchStatement {
+  Search operand* statements (!inner WhenClause)* (!inner EndSearch)?
+}
+
+PerformStatement {
+  Perform (
+    ProcedureName (Thru !inner ProcedureName)? (operandNoTimes operand*)? |
+    (performCount Times operand* | performLoop operand*)? statements EndPerform
+  )
+}
+
+performCount { Identifier | Number }
+
+performLoop { Until | Varying | With }
+
+ProcedureName { Identifier }
+
+// Operands
+
+operand { operandNoTimes | Times }
+
+operandNoTimes { Identifier | atom }
+
+atom {
+  Number | String | Keyword | Figurative |
+  ArithOp | CompareOp | ":" |
+  ParenGroup | FunctionCall |
+  By | Until | Varying | With | Thru
+}
+
+ParenGroup { "(" operand* ")" }
+
+FunctionCall {
+  Function FunctionName (!funcArgs ParenGroup)?
+}
+
+FunctionName { Identifier | Keyword }
+
+@external tokens lineStart from "./tokens" { SequenceArea, FixedComment }
+
+@external tokens words from "./tokens" {
+  Identifier, Number, String, PictureString, CommentEntry,
+  Verb, Keyword, Figurative, ScopeTerminator, SectionName, SectionKeyword,
+  Identification, Environment, Data, Procedure, Division, Section,
+  ProgramId, CommentParagraphKeyword, EnvParagraphKeyword,
+  Select, FileDescriptor, Filler, Pic, Indexed, By,
+  If, Then, Else, EndIf, Evaluate, When, EndEvaluate,
+  Perform, EndPerform, Until, Varying, With, Times, Thru,
+  Search, EndSearch, Function, EndProgram
 }
 
 @tokens {
-  whitespace { @whitespace+ }  
-  digit { @digit }
+  space { $[ \t\r]+ }
+  newline { "\n" }
+  separator { "," | ";" }
+  endOfFile { @eof }
 
-  IntegerLiteral { digit+ }
+  LineComment { "*>" ![\n]* }
+  Directive { ">>" ![\n]* }
 
-  FloatingPointLiteral { digit+ "." digit+ }
+  ArithOp { "+" | "-" | "*" | "/" | "**" | "&" }
+  CompareOp { "=" | "<" | ">" | "<=" | ">=" | "<>" }
 
-  BooleanLiteral { "true" | "false" }
+  @precedence { LineComment, ArithOp }
+  @precedence { Directive, CompareOp }
 
-  @precedence { FloatingPointLiteral, IntegerLiteral }
-
-  LineComment { "//" ![\n]* }
+  "." "(" ")" ":"
 }
 
 @detectDelim
