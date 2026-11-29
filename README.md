@@ -8,7 +8,7 @@ The grammar reads fixed-format source, which is what the COBOL track's solutions
 
 - Columns 1 to 6 hold an optional sequence number.
 - A `*` or `/` in column 7 makes the line a comment. A `-` there continues a literal from the line before.
-- Code can run past column 72. The editor keeps it as code, because students' solutions often do this.
+- Code can run past column 72, and the grammar reads it as code, because many COBOL programs have code there.
 
 Keywords are case-insensitive, and `*>` starts a comment anywhere on a line.
 
@@ -22,13 +22,13 @@ new EditorView({ extensions: [basicSetup, cobol()] });
 
 The completion offers:
 
-- the verbs, the other reserved words, the figurative constants (such as `SPACES`) and the intrinsic functions, in the case the student is typing in.
+- the verbs, the other reserved words, the figurative constants (such as `SPACES`) and the intrinsic functions, in upper or lower case, to match what the user is typing.
 - snippets for the four divisions, data items, tables, `PERFORM VARYING`, `PERFORM UNTIL`, `PERFORM ... TIMES`, `IF`, `EVALUATE` and `STRING`.
 - the names declared in the current program: data items, condition names, indexes, files, paragraphs and sections.
 
 It offers nothing inside strings, pictures or comments.
 
-⚠️ To ensure that the package can be integrated on the Exercism website, don't change the packages' versions:
+To keep the package working on the Exercism website, don't change the versions of these packages:
 
 ```json
 "@codemirror/language": "^6.10.1",
@@ -56,7 +56,7 @@ It offers nothing inside strings, pictures or comments.
 
 ## Structure
 
-The repo's source files are defined in [TypeScript](https://www.typescriptlang.org/).
+The source is written in [TypeScript](https://www.typescriptlang.org/).
 
 The repo is structured as follows:
 
@@ -91,17 +91,17 @@ Run `bun install` to install all dependencies.
 
 To help with development, run `bun run dev`.
 This will start a [Vite](https://vite.dev/) dev server (usually at http://localhost:5173/) that renders the `index.html` file.
-The `#editor` element gets populated with some sample source code of your choosing and then it will get transformed by the grammar defined in `src/syntax.grammar`.
-Any changes to the grammar will auto-refresh the dev server's rendered contents.
+The `#editor` element shows some sample code, highlighted by the grammar in `src/syntax.grammar`.
+When you change the grammar, the page refreshes.
 
 ## Testing
 
 The `test/cases` directory contains the grammar test cases, in Lezer's test format.
 Run `bun run test` to build the package and run all the tests.
 
-The test runner reads the cases itself, because Lezer's `fileTests` trims the leading spaces from each case, and in fixed format the first seven columns matter.
+The test runner reads the cases itself. Lezer's `fileTests` trims the leading spaces from each case, and in fixed format the first seven columns have a meaning.
 
-Note: test (case) files should be relatively small and focus on a single aspect of a grammar.
+Keep each test case file small and focused on one aspect of the grammar.
 
 ## Publishing
 
