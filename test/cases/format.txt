@@ -10,7 +10,7 @@
 
 ==>
 
-Program(SequenceArea,IdentificationDivision(Identification,Division,".",SequenceArea,ProgramIdParagraph(ProgramId,".",ProgramName(Identifier),"."),FixedComment,FixedComment),ProcedureDivision(Procedure,Division,".",Sentence(Statement(Verb,String),LineComment,Statement(Verb,Keyword),".")))
+Program(SequenceArea,IdentificationDivision(Identification,Division,".",SequenceArea,ProgramIdParagraph(ProgramId,".",ProgramName(Identifier),".")),FixedComment,FixedComment,ProcedureDivision(Procedure,Division,".",Sentence(Statement(Verb,String),LineComment,Statement(Verb,Keyword),".")))
 
 # Comment entries
 
