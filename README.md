@@ -103,6 +103,12 @@ The test runner reads the cases itself. Lezer's `fileTests` trims the leading sp
 
 Keep each test case file small and focused on one aspect of the grammar.
 
+## Building
+
+Run `bun run prepare` to build the package into `dist/`.
+`bun install` also runs it.
+
 ## Publishing
 
-Run `bun publish` to publish the plugin to NPM.
+To publish a new version, change `version` in `package.json` and push a tag such as `v1.0.0` that matches it.
+The Publish workflow then builds and tests the package and publishes it to npm.
