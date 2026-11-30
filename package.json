@@ -1,6 +1,6 @@
 {
   "name": "@exercism/codemirror-lang-cobol",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "COBOL language support for CodeMirror",
   "repository": {
     "type": "git",

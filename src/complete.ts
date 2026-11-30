@@ -1,10 +1,11 @@
 import {
   Completion, CompletionContext, CompletionResult, CompletionSource,
-  completeFromList, snippetCompletion,
+  snippetCompletion,
 } from "@codemirror/autocomplete";
 import { syntaxTree } from "@codemirror/language";
 import { EditorState } from "@codemirror/state";
 import { SyntaxNode, Tree } from "@lezer/common";
+import { completeWords } from "./complete-words";
 
 /// The verbs that start a statement, such as `MOVE` and `PERFORM`.
 export const verbs: readonly string[] = (
@@ -137,8 +138,8 @@ const dontComplete = [
   "String", "PictureString", "LineComment", "FixedComment", "CommentEntry", "SequenceArea", "Directive",
 ];
 
-const upperSource = completeFromList(upperCompletions);
-const lowerSource = completeFromList(lowerCompletions);
+const upperSource = completeWords(upperCompletions);
+const lowerSource = completeWords(lowerCompletions);
 
 /// Completes verbs, keywords, figurative constants, intrinsic functions
 /// and snippets, everywhere except in strings, pictures and comments.
