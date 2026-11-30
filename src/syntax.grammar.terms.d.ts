@@ -1,5 +1,6 @@
 export declare const SequenceArea: number;
 export declare const FixedComment: number;
+export declare const noArguments: number;
 export declare const Identifier: number;
 export declare const Number: number;
 export declare const String: number;

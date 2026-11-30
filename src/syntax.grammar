@@ -1,6 +1,5 @@
 @precedence {
-  inner @right,
-  funcArgs
+  inner @right
 }
 
 @top Program {
@@ -196,13 +195,19 @@ simpleAtom {
 
 ParenGroup { "(" operand* ")" }
 
+// `noArguments` is an empty token, so that the parser knows that the call has
+// ended without looking at the token after it. `stack.canShift` can loop
+// forever (in @lezer/lr 1.4.13) if it has to end a call and then add an empty
+// `statements`, as in `IF FUNCTION MOD` at the end of the file.
 FunctionCall {
-  Function FunctionName (!funcArgs ParenGroup)?
+  Function FunctionName (ParenGroup | noArguments)
 }
 
 FunctionName { Identifier | Keyword }
 
 @external tokens lineStart from "./tokens" { SequenceArea, FixedComment }
+
+@external tokens functionEnd from "./tokens" { noArguments }
 
 @external tokens words from "./tokens" {
   Identifier, Number, String, PictureString, CommentEntry,

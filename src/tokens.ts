@@ -9,11 +9,13 @@ import {
   If, Then, Else, EndIf, Evaluate, When, EndEvaluate,
   Perform, EndPerform, Until, Varying, With, Times, Thru,
   Search, EndSearch, Function, EndProgram, endOfFile,
+  noArguments,
 } from "./syntax.grammar.terms";
 
 const newline = 10, carriageReturn = 13, space = 32, tab = 9;
 const doubleQuote = 34, singleQuote = 39, hyphen = 45, underscore = 95, dot = 46;
 const star = 42, slash = 47, comma = 44, semicolon = 59;
+const greater = 62, openParen = 40;
 
 function isEOL(ch: number) {
   return ch == newline || ch == carriageReturn || ch < 0;
@@ -212,6 +214,15 @@ function commentEntryEnd(input: InputStream) {
   while (!isEOL(input.peek(pos))) pos++;
   return pos;
 }
+
+// Lezer only runs this after the name of a function.
+export const functionEnd = new ExternalTokenizer((input) => {
+  let ch = input.next;
+  if (ch >= 0 && isEOL(ch) || isSpace(ch) || ch == comma || ch == semicolon) return;
+  // A comment or a directive can come before the arguments.
+  if ((ch == star || ch == greater) && input.peek(1) == greater) return;
+  if (ch != openParen) input.acceptToken(noArguments);
+});
 
 export const words = new ExternalTokenizer(
   (input: InputStream, stack: Stack) => {

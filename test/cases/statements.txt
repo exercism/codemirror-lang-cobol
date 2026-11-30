@@ -87,3 +87,20 @@ Program(ProcedureDivision(Procedure,Division,".",Sentence(SearchStatement(Search
 ==>
 
 Program(ProcedureDivision(Procedure,Division,".",Sentence(Statement(Verb,Identifier,CompareOp,ParenGroup("(",Identifier,ArithOp,Number,ArithOp,FunctionCall(Function,FunctionName(Identifier),ParenGroup("(",Identifier,Number,")")),")"),ArithOp,Number),Statement(Verb,Identifier,ParenGroup("(",Identifier,":",Number,")"),Keyword,Identifier),IfStatement(If,Identifier,Keyword,Keyword,Keyword,Keyword,Identifier,CompareOp,Figurative,Statement(Verb),EndIf),Statement(Verb),".")))
+
+# Function arguments after a comment
+
+       PROCEDURE DIVISION.
+       MAIN.
+           COMPUTE A = FUNCTION MAX *> the larger one
+      * of these
+               (1 2) + FUNCTION PI ** 2.
+
+==>
+
+Program(ProcedureDivision(Procedure, Division, ".",
+  Paragraph(ParagraphName(Identifier), ".",
+    Sentence(Statement(Verb, Identifier, CompareOp,
+      FunctionCall(Function, FunctionName(Identifier), LineComment, FixedComment,
+        ParenGroup("(", Number, Number, ")")),
+      ArithOp, FunctionCall(Function, FunctionName(Identifier)), ArithOp, Number), "."))))
